@@ -209,7 +209,9 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .box-ot{background:var(--accent);color:#fff;font-size:11px;letter-spacing:.08em;padding:3px 8px;border-radius:2px;}
 .box-awards{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;}
 .box-awards b{font-family:var(--font-head);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:5px;}
-.box-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:24px;}
+.box-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start;}
+.box-cell-team{display:none;}
+.box-empty{font-size:12px;color:var(--ink4);font-style:italic;border:1px dashed var(--border);padding:10px 12px;margin-bottom:16px;}
 .box-team-hd{font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;}
 .box-team-hd span{font-size:12px;color:var(--ink3);font-weight:500;}
 .box-cat{font-family:var(--font-head);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px;}
@@ -219,7 +221,7 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .box-name a:hover{color:var(--link-hover);}
 .box-num{font-family:var(--font-mono);font-size:11px;color:var(--ink4);display:inline-block;min-width:26px;}
 .box-nostats{font-size:12px;color:var(--ink3);font-style:italic;margin-bottom:16px;}
-@media(max-width:500px){.box-teams{grid-template-columns:1fr;}}
+@media(max-width:640px){.box-teams{grid-template-columns:1fr;}.box-hd-row{display:none;}.box-cell-team{display:inline;}}
 .lb-note{font-size:11px;color:var(--ink4);font-style:italic;padding:7px 10px;border-top:1px solid var(--border);}
 /* ── GRID GAME ── */
 .game-outer{display:flex;flex-direction:column;align-items:center;gap:0;}
@@ -886,6 +888,18 @@ function tSec(t){
   return 99999;
 }
 
+// ─── PASSER RATING (NFL formula, 0–158.3) ─────────────────────────────────
+function passerRating(cmp, att, yds, td, ints){
+  if(!att) return null;
+  function cap(v){ return Math.max(0, Math.min(2.375, v)); }
+  var a = cap((cmp/att - 0.3) * 5);
+  var b = cap((yds/att - 3) * 0.25);
+  var c = cap((td/att) * 20);
+  var d = cap(2.375 - (ints/att) * 25);
+  return (a + b + c + d) / 6 * 100;
+}
+function fmtRating(v){ return v===null ? '—' : v.toFixed(1); }
+
 // ─── FOOTBALL ─────────────────────────────────────────────────────────────
 function buildFbSection(rows){
   var el = document.getElementById('fb-section');
@@ -898,6 +912,7 @@ function buildFbSection(rows){
   var cards = '';
   cards += mkCard('Record', rec.w+'-'+rec.l, rows.length+' game'+(rows.length!==1?'s':''));
   if(tot.pass_yds)  cards += mkCard('Pass Yds', tot.pass_yds, tot.pass_td+' TD / '+tot.pass_int+' INT');
+  if(tot.pass_att)  cards += mkCard('Passer Rating', fmtRating(passerRating(tot.pass_cmp,tot.pass_att,tot.pass_yds,tot.pass_td,tot.pass_int)), tot.pass_cmp+'/'+tot.pass_att+' career');
   if(tot.rush_yds)  cards += mkCard('Rush Yds', tot.rush_yds, tot.rush_td+' TD');
   if(tot.rec_yds)   cards += mkCard('Rec Yds', tot.rec_yds, tot.rec_td+' TD');
   if(tot.def_tkl)   cards += mkCard('Tackles', tot.def_tkl, tot.def_tfl+' TFL');
@@ -1156,7 +1171,7 @@ function buildLeaderboards(){
         : '<td class="lb-name">'+e.name+'</td>';
       if(e.year) nameCell = nameCell.replace(/<\/td>$/, ' <span class="lb-year">'+e.year+'</span></td>');
       tbody += '<tr><td class="lb-rank '+rankCls+'">'+rank+'</td>'+nameCell
-        +'<td class="lb-time">'+e.val+'</td></tr>';
+        +'<td class="lb-time">'+(e.label!==undefined?e.label:e.val)+'</td></tr>';
     });
     return '<table><thead><tr>'
       +'<th style="width:28px;background:var(--ink);color:var(--paper);padding:7px 12px;font-family:var(--font-head);font-size:10px;letter-spacing:.1em;text-transform:uppercase;">#</th>'
@@ -1204,6 +1219,18 @@ function buildLeaderboards(){
   html += '<div class="lb-pane" id="lb-pane-game"><div class="lb-sub">Best single-game performances</div><div class="lb-grid">';
   GAME_BOARDS.forEach(function(b){
     html += '<div class="lb-block"><div class="lb-block-head">'+b[1]+'</div>'+fbLbTable(gameRank(b[0]),b[2])+'</div>';
+    if(b[0]==='pass_td'){
+      // Passer rating, minimum 10 attempts in the game
+      var MIN_ATT = 10;
+      var rated = DATA.football.filter(function(r){ return r.stats_recorded!==false && r.pass_att>=MIN_ATT; })
+        .map(function(r){
+          var v = passerRating(r.pass_cmp,r.pass_att,r.pass_yds,r.pass_td,r.pass_int);
+          return {name:r.player, year:r.year, val:Math.round(v*10)/10, label:fmtRating(v)};
+        });
+      rated.sort(function(a,b){ return b.val-a.val || b.year-a.year; });
+      html += '<div class="lb-block"><div class="lb-block-head">Passer Rating</div>'+fbLbTable(rated.slice(0,5),'Rate')
+        +'<div class="lb-note">Minimum '+MIN_ATT+' pass attempts</div></div>';
+    }
   });
   html += '</div></div>';
 
@@ -1310,59 +1337,77 @@ function buildBoxScores(year){
   function anyNonZero(list,k){ return list.some(function(r){ return (r[k]||0)>0; }); }
   function byDesc(k){ return function(a,b){ return (b[k]||0)-(a[k]||0); }; }
 
-  html += '<div class="box-teams">';
-  teams.forEach(function(t){
+  // Lay out by category so each stat section starts on the same line for both teams.
+  var T = teams.map(function(t){
     var all = rows.filter(function(r){ return r.team===t; });
-    var st = all.filter(function(r){ return r.stats_recorded!==false; });
-    var none = all.filter(function(r){ return r.stats_recorded===false; });
     var capRow = all.filter(function(r){ return r.captain; })[0];
     var capName = capRow ? capRow.player : (t===winTeam ? captain : '');
-    var cap = capName ? 'Captain: '+capName : (t===winTeam ? 'Winner' : '');
-    html += '<div><div class="box-team-hd">'+t+'<span>'+cap+'</span></div>';
+    return {
+      team: t,
+      st:   all.filter(function(r){ return r.stats_recorded!==false; }),
+      none: all.filter(function(r){ return r.stats_recorded===false; }),
+      cap:  capName ? 'Captain: '+capName : (t===winTeam ? 'Winner' : '')
+    };
+  });
+  var allSt = [];
+  T.forEach(function(x){ allSt = allSt.concat(x.st); });
 
-    var pass = st.filter(function(r){ return r.pass_att>0; }).sort(byDesc('pass_yds'));
-    if(pass.length){
-      html += '<div class="box-cat">Passing</div>' + table([
-        ['C/Att', function(r){ return r.pass_cmp+'/'+r.pass_att; }, function(l){ return sum(l,'pass_cmp')+'/'+sum(l,'pass_att'); }],
-        ['Yds',   function(r){ return r.pass_yds; }, function(l){ return sum(l,'pass_yds'); }],
-        ['TD',    function(r){ return r.pass_td; },  function(l){ return sum(l,'pass_td'); }],
-        ['INT',   function(r){ return r.pass_int; }, function(l){ return sum(l,'pass_int'); }]
-      ], pass, true);
+  var passCols = [
+    ['C/Att', function(r){ return r.pass_cmp+'/'+r.pass_att; }, function(l){ return sum(l,'pass_cmp')+'/'+sum(l,'pass_att'); }],
+    ['Yds',   function(r){ return r.pass_yds; }, function(l){ return sum(l,'pass_yds'); }],
+    ['TD',    function(r){ return r.pass_td; },  function(l){ return sum(l,'pass_td'); }],
+    ['INT',   function(r){ return r.pass_int; }, function(l){ return sum(l,'pass_int'); }],
+    ['Rate',  function(r){ return fmtRating(passerRating(r.pass_cmp,r.pass_att,r.pass_yds,r.pass_td,r.pass_int)); },
+              function(l){ return fmtRating(passerRating(sum(l,'pass_cmp'),sum(l,'pass_att'),sum(l,'pass_yds'),sum(l,'pass_td'),sum(l,'pass_int'))); }]
+  ];
+  var rushCols = [
+    ['Att', function(r){ return r.rush_att; }, function(l){ return sum(l,'rush_att'); }],
+    ['Yds', function(r){ return r.rush_yds; }, function(l){ return sum(l,'rush_yds'); }],
+    ['Avg', function(r){ return avg(r.rush_yds,r.rush_att); }, function(l){ return avg(sum(l,'rush_yds'),sum(l,'rush_att')); }],
+    ['TD',  function(r){ return r.rush_td; },  function(l){ return sum(l,'rush_td'); }]
+  ];
+  var recCols = [
+    ['Rec', function(r){ return r.rec; },     function(l){ return sum(l,'rec'); }],
+    ['Yds', function(r){ return r.rec_yds; }, function(l){ return sum(l,'rec_yds'); }],
+    ['Avg', function(r){ return avg(r.rec_yds,r.rec); }, function(l){ return avg(sum(l,'rec_yds'),sum(l,'rec')); }],
+    ['TD',  function(r){ return r.rec_td; },  function(l){ return sum(l,'rec_td'); }]
+  ];
+  // Optional columns are shown for both teams if either team has one, so the tables match.
+  if(anyNonZero(allSt,'drops')) recCols.push(['Drops', function(r){ return r.drops; }, function(l){ return sum(l,'drops'); }]);
+  var DEF = [['def_tkl','Tkl'],['def_tfl','TFL'],['def_sk','Sk'],['def_int','INT'],['def_inttd','INT TD'],['def_pd','PD'],['def_sfty','Sfty']];
+  var hasDef = function(r){ return DEF.some(function(d){ return (r[d[0]]||0)>0; }); };
+  var defCols = DEF.filter(function(d){ return d[0]==='def_tkl' || anyNonZero(allSt.filter(hasDef),d[0]); }).map(function(d){
+    return [d[1], function(r){ return r[d[0]]||0; }, function(l){ return sum(l,d[0]); }];
+  });
+
+  var CATS = [
+    ['Passing',   function(r){ return r.pass_att>0; }, 'pass_yds', passCols],
+    ['Rushing',   function(r){ return r.rush_att>0; }, 'rush_yds', rushCols],
+    ['Receiving', function(r){ return r.rec>0 || r.rec_tgt>0 || r.drops>0; }, 'rec_yds', recCols],
+    ['Defense',   hasDef, 'def_tkl', defCols]
+  ];
+
+  html += '<div class="box-teams">';
+  T.forEach(function(x){
+    html += '<div class="box-team-hd box-hd-row">'+x.team+'<span>'+x.cap+'</span></div>';
+  });
+  CATS.forEach(function(c){
+    var lists = T.map(function(x){ return x.st.filter(c[1]).sort(byDesc(c[2])); });
+    if(lists.every(function(l){ return !l.length; })) return;
+    T.forEach(function(x,i){
+      html += '<div class="box-cell"><div class="box-cat"><span class="box-cell-team">'+x.team+' · </span>'+c[0]+'</div>'
+        + (lists[i].length ? table(c[3], lists[i], true) : '<div class="box-empty">No '+c[0].toLowerCase()+' stats</div>')
+        + '</div>';
+    });
+  });
+  T.forEach(function(x){
+    var note = '';
+    if(!x.st.length) note += '<div class="box-nostats"><span class="box-cell-team">'+x.team+' · </span>Stats were not recorded for this team.</div>';
+    if(x.none.length){
+      note += '<div class="box-nostats">'+(x.st.length?'Also played (no stats recorded): ':'Roster: ')
+        + x.none.map(function(r){ return '<span class="box-name">'+(r.number!==undefined&&r.number!==''?'#'+r.number+' ':'')+nameLink(r.player)+'</span>'; }).join(', ')+'</div>';
     }
-    var rush = st.filter(function(r){ return r.rush_att>0; }).sort(byDesc('rush_yds'));
-    if(rush.length){
-      html += '<div class="box-cat">Rushing</div>' + table([
-        ['Att', function(r){ return r.rush_att; }, function(l){ return sum(l,'rush_att'); }],
-        ['Yds', function(r){ return r.rush_yds; }, function(l){ return sum(l,'rush_yds'); }],
-        ['Avg', function(r){ return avg(r.rush_yds,r.rush_att); }, function(l){ return avg(sum(l,'rush_yds'),sum(l,'rush_att')); }],
-        ['TD',  function(r){ return r.rush_td; },  function(l){ return sum(l,'rush_td'); }]
-      ], rush, true);
-    }
-    var rec = st.filter(function(r){ return r.rec>0 || r.rec_tgt>0 || r.drops>0; }).sort(byDesc('rec_yds'));
-    if(rec.length){
-      var rc = [
-        ['Rec', function(r){ return r.rec; },     function(l){ return sum(l,'rec'); }],
-        ['Yds', function(r){ return r.rec_yds; }, function(l){ return sum(l,'rec_yds'); }],
-        ['Avg', function(r){ return avg(r.rec_yds,r.rec); }, function(l){ return avg(sum(l,'rec_yds'),sum(l,'rec')); }],
-        ['TD',  function(r){ return r.rec_td; },  function(l){ return sum(l,'rec_td'); }]
-      ];
-      if(anyNonZero(rec,'drops')) rc.push(['Drops', function(r){ return r.drops; }, function(l){ return sum(l,'drops'); }]);
-      html += '<div class="box-cat">Receiving</div>' + table(rc, rec, true);
-    }
-    var DEF = [['def_tkl','Tkl'],['def_tfl','TFL'],['def_sk','Sk'],['def_int','INT'],['def_inttd','INT TD'],['def_pd','PD'],['def_sfty','Sfty']];
-    var def = st.filter(function(r){ return DEF.some(function(d){ return (r[d[0]]||0)>0; }); }).sort(byDesc('def_tkl'));
-    if(def.length){
-      var dc = DEF.filter(function(d){ return d[0]==='def_tkl' || anyNonZero(def,d[0]); }).map(function(d){
-        return [d[1], function(r){ return r[d[0]]||0; }, function(l){ return sum(l,d[0]); }];
-      });
-      html += '<div class="box-cat">Defense</div>' + table(dc, def, true);
-    }
-    if(!st.length) html += '<div class="box-nostats">Stats were not recorded for this team.</div>';
-    if(none.length){
-      html += '<div class="box-nostats">'+(st.length?'Also played (no stats recorded): ':'Roster: ')
-        + none.map(function(r){ return '<span class="box-name">'+(r.number!==undefined&&r.number!==''?'#'+r.number+' ':'')+nameLink(r.player)+'</span>'; }).join(', ')+'</div>';
-    }
-    html += '</div>';
+    html += '<div class="box-cell">'+note+'</div>';
   });
   html += '</div>';
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Athlete Insider Reference</title>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1a1a1a;--ink2:#444;--ink3:#666;--ink4:#999;--paper:#fff;--paper2:#f9f9f9;--paper3:#f0f0f0;--paper4:#e5e5e5;--border:#d0d0d0;--border2:#bbb;--red:#cc0000;--green:#006400;--link:#003d99;--link-hover:#cc0000;--accent:#cc0000;--font-head:'Oswald',sans-serif;--font-body:'Source Serif 4',serif;--font-mono:'JetBrains Mono',monospace;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -114,6 +114,9 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .td-yr{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--ink2);}
 .td-n{font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--ink3);}
 .td-nb{font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--ink);font-weight:500;}
+.td-rec{font-weight:800 !important;color:var(--ink) !important;}
+.rec-legend{font-size:11px;color:var(--ink3);margin-top:8px;}
+.rec-legend b{font-family:var(--font-mono);font-weight:800;color:var(--ink);}
 .td-time{font-family:var(--font-mono);font-size:12px;font-weight:500;}
 .td-w{color:var(--green);font-weight:700;font-family:var(--font-head);font-size:12px;}
 .td-l{color:var(--red);font-weight:700;font-family:var(--font-head);font-size:12px;}
@@ -936,6 +939,31 @@ function tSec(t){
 }
 
 // ─── PASSER RATING (NFL formula, 0–158.3) ─────────────────────────────────
+// Single-game records (same categories as the Single Game leaderboard).
+// A record of 1 isn't highlighted: too many players share it.
+var RECORD_KEYS = ['pass_yds','pass_td','rush_yds','rush_td','rec_yds','rec_td','rec','def_tkl','def_int','def_sk'];
+var _gameRecords = null;
+function gameRecords(){
+  if(_gameRecords) return _gameRecords;
+  _gameRecords = {};
+  RECORD_KEYS.forEach(function(k){
+    var m = 0;
+    DATA.football.forEach(function(r){ if(r.stats_recorded!==false && (r[k]||0) > m) m = r[k]; });
+    _gameRecords[k] = m;
+  });
+  return _gameRecords;
+}
+function isGameRecord(r, k){
+  var m = gameRecords()[k];
+  return m > 1 && (r[k]||0) === m;
+}
+// Table cell that's bolded when the value is a single-game record
+function sc(r, k, cls){
+  return isGameRecord(r,k)
+    ? '<td class="'+cls+' td-rec" title="Cheramy Bowl single-game record">'+r[k]+'</td>'
+    : '<td class="'+cls+'">'+r[k]+'</td>';
+}
+
 function passerRating(cmp, att, yds, td, ints){
   if(!att) return null;
   function cap(v){ return Math.max(0, Math.min(2.375, v)); }
@@ -987,6 +1015,10 @@ function buildFbSection(rows){
     if(offTable) html += offTable;
     if(defTable) html += '<div style="margin-top:16px">'+defTable+'</div>';
     html += '</div>';
+    var holdsRecord = rows.some(function(r){
+      return r.stats_recorded!==false && RECORD_KEYS.some(function(k){ return isGameRecord(r,k); });
+    });
+    if(holdsRecord) html += '<div class="rec-legend"><b>Bold</b> = Cheramy Bowl single-game record</div>';
   } else {
     html += '<div class="no-data">No detailed stats on record</div>';
   }
@@ -1028,18 +1060,18 @@ function buildOffTable(allRows, hasPassing, hasRushing, hasReceiving){
       +'<td class="'+(r.result.startsWith('W')?'td-w':'td-l')+'">'+r.result+'</td>';
     // Receiving (TGT | REC | YDS | Y/R | TD | DRP)
     if(hasReceiving){
-      tbody += '<td class="td-n">'+r.rec_tgt+'</td><td class="td-nb">'+r.rec+'</td><td class="td-nb">'+r.rec_yds+'</td>'
-        +'<td class="td-n">'+ypr+'</td><td class="td-nb">'+r.rec_td+'</td><td class="td-n">'+r.drops+'</td>';
+      tbody += '<td class="td-n">'+r.rec_tgt+'</td>'+sc(r,'rec','td-nb')+sc(r,'rec_yds','td-nb')
+        +'<td class="td-n">'+ypr+'</td>'+sc(r,'rec_td','td-nb')+'<td class="td-n">'+r.drops+'</td>';
     } else { tbody += nd+nd+nd+nd+nd+nd; }
     // Rushing
     if(hasRushing){
-      tbody += '<td class="td-n">'+r.rush_att+'</td><td class="td-nb">'+r.rush_yds+'</td>'
-        +'<td class="td-n">'+ypa+'</td><td class="td-nb">'+r.rush_td+'</td>';
+      tbody += '<td class="td-n">'+r.rush_att+'</td>'+sc(r,'rush_yds','td-nb')
+        +'<td class="td-n">'+ypa+'</td>'+sc(r,'rush_td','td-nb');
     } else { tbody += nd+nd+nd+nd; }
     // Passing
     if(hasPassing){
       tbody += '<td class="td-n">'+r.pass_cmp+'</td><td class="td-n">'+r.pass_att+'</td>'
-        +'<td class="td-nb">'+r.pass_yds+'</td><td class="td-nb">'+r.pass_td+'</td><td class="td-n">'+r.pass_int+'</td>';
+        +sc(r,'pass_yds','td-nb')+sc(r,'pass_td','td-nb')+'<td class="td-n">'+r.pass_int+'</td>';
     } else { tbody += nd+nd+nd+nd+nd; }
     tbody += '</tr>';
   });
@@ -1089,7 +1121,7 @@ function buildDefTable(allRows, statRows){
       tbody += '<tr><td class="td-yr">'+r.year+'</td>'        +'<td style="font-size:12px">'+r.team+'</td>'        +'<td class="'+(r.result.startsWith('W')?'td-w':'td-l')+'">'+r.result+'</td>'        +'<td class="td-dash" colspan="7">— stats not recorded —</td></tr>';
       return;
     }
-    tbody += '<tr><td class="td-yr">'+r.year+'</td>'      +'<td style="font-size:12px">'+r.team+'</td>'      +'<td class="'+(r.result.startsWith('W')?'td-w':'td-l')+'">'+r.result+'</td>'      +'<td class="td-nb">'+r.def_tkl+'</td>'      +'<td class="td-n">'+r.def_tfl+'</td>'      +'<td class="td-n">'+r.def_sk+'</td>'      +'<td class="td-nb">'+r.def_int+'</td>'      +'<td class="td-n">'+r.def_inttd+'</td>'      +'<td class="td-n">'+r.def_pd+'</td>'      +'<td class="td-n">'+r.def_sfty+'</td>'      +'</tr>';
+    tbody += '<tr><td class="td-yr">'+r.year+'</td>'      +'<td style="font-size:12px">'+r.team+'</td>'      +'<td class="'+(r.result.startsWith('W')?'td-w':'td-l')+'">'+r.result+'</td>'      +sc(r,'def_tkl','td-nb')      +'<td class="td-n">'+r.def_tfl+'</td>'      +sc(r,'def_sk','td-n')      +sc(r,'def_int','td-nb')      +'<td class="td-n">'+r.def_inttd+'</td>'      +'<td class="td-n">'+r.def_pd+'</td>'      +'<td class="td-n">'+r.def_sfty+'</td>'      +'</tr>';
   });
 
   if(statRows.length){

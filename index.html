@@ -115,6 +115,9 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .td-n{font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--ink3);}
 .td-nb{font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--ink);font-weight:500;}
 .td-rec{font-weight:800 !important;color:var(--ink) !important;}
+/* Player-page game rows: one plain weight so only records stand out */
+#fb-section tbody tr:not(.tot-row) .td-n,
+#fb-section tbody tr:not(.tot-row) .td-nb{font-weight:400;color:var(--ink);}
 .rec-legend{font-size:11px;color:var(--ink3);margin-top:8px;}
 .rec-legend b{font-family:var(--font-mono);font-weight:800;color:var(--ink);}
 .td-time{font-family:var(--font-mono);font-size:12px;font-weight:500;}

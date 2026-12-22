@@ -689,6 +689,7 @@ document.getElementById('home').addEventListener('click', function(e){
   applyRoute();
   if(a.dataset.lb) setLbTab(a.dataset.lb);
   window.scrollTo(0,0);
+  if(a.dataset.play) chartInView();
 });
 
 // ── PAGE LINKS ────────────────────────────────────────────────────────────
@@ -1676,7 +1677,7 @@ function biggestPlaysHtml(){
 }
 // Win Impact: win probability each player's plays added or cost their team, read from the play text.
 // Passer and receiver both get full credit (the NFL convention). Only giveaways count against the offense: interceptions, sacks and drops.
-// Incompletions, short gains and failed fourth downs cost nothing. A named defender gets credit when the play hurt the offense, and every tackle is worth at least TACKLE_MIN.
+// Incompletions, stuffed runs and failed fourth downs cost nothing, and every catch or gain is worth at least PLAY_MIN. A named defender gets credit when the play hurt the offense, and every tackle is worth at least PLAY_MIN.
 // Rounded per game and side, so offense + defense and the career sums always add up.
 // Career Win Impact for one player, or null if they have no charted plays
 function careerImpact(name){
@@ -1687,7 +1688,7 @@ function careerImpact(name){
     return t;
   }, null);
 }
-var impactCache = null, TACKLE_MIN = 2;   // every tackle is worth at least a typical stop (the median is 2.2)
+var impactCache = null, PLAY_MIN = 2;   // the least a tackle, catch or gain is worth: about a typical one (both medians are 2.2)
 function winImpact(){
   if(impactCache) return impactCache;
   var by = {}, out = [], inc = {}, tackles = {'2023AJ':1};   // AJ's is added by hand below
@@ -1701,24 +1702,25 @@ function winImpact(){
   wpSwings().forEach(function(s){
     var t = s.p.text, m;
     if(/ kneels /.test(t)) return;
-    var td = s.p.td && !s.p.int, giveaway = s.p.int || / sacked by /.test(t), miss = / incomplete/.test(t) || s.p.downs;
-    add(s, t.split(' ')[0], 'off', giveaway ? s.swing : miss ? 0 : Math.max(s.swing, 0));
+    var td = s.p.td && !s.p.int, giveaway = s.p.int || / sacked by /.test(t);
+    var gain = !giveaway && (/ pass to /.test(t) || /\d-yd .*run/.test(t)) ? Math.max(s.p.downs ? 0 : s.swing, PLAY_MIN) : 0;
+    add(s, t.split(' ')[0], 'off', giveaway ? s.swing : gain);
     if(/ incomplete/.test(t) && !/broken up by/.test(t)){
       var k = s.year+s.p.team, c = inc[k] || (inc[k] = {n:0, v:0});
       c.n++; c.v += s.swing;
     }
-    if(m = / pass to ([^\s,]+)/.exec(t)) add(s, m[1], 'off', s.p.downs ? 0 : Math.max(s.swing, 0));
+    if(m = / pass to ([^\s,]+)/.exec(t)) add(s, m[1], 'off', gain);
     var d = /(?:intercepted by|sacked by|broken up by) ([^\s,]+)/.exec(t), tk = /\((\S+) tackle\)/.exec(t);
     if(d && s.swing<0 && !td) add(s, d[1], 'def', -s.swing);
     if(tk){
-      add(s, tk[1], 'def', Math.max(d ? 0 : -s.swing, TACKLE_MIN));
+      add(s, tk[1], 'def', Math.max(d ? 0 : -s.swing, PLAY_MIN));
       tackles[s.year+tk[1]] = (tackles[s.year+tk[1]]||0)+1;
     }
   });
   // Box score tackles the notes don't tie to a play (a sack is already counted)
   DATA.football.forEach(function(r){
     var first = r.player.split(' ')[0], left = (r.def_tkl||0)-(r.def_sk||0)-(tackles[r.year+first]||0);
-    if(DATA.win_prob[r.year] && left>0) add({year:r.year}, first, 'def', left*TACKLE_MIN);
+    if(DATA.win_prob[r.year] && left>0) add({year:r.year}, first, 'def', left*PLAY_MIN);
   });
   // Drops: the notes don't say which incompletion was the drop, so each costs that team's average incompletion in that game
   DATA.football.forEach(function(r){
@@ -1754,7 +1756,7 @@ function winImpactHtml(){
         }).join('')+'</tbody></table></div>';
   }
   return '<div class="impact-grid">'+board('Career', career, true)+board('Single Game', games.slice(), false)+'</div>'
-    +'<details class="impact-note"><summary>How it works</summary><ul><li>Every play changes a team\'s chance of winning. The players who made it happen get the credit.</li><li>On a completion, the passer and receiver both get credit.</li><li>Only interceptions, sacks and drops count against you. A drop costs an average incompletion from that game.</li><li>Defenders get credit for tackles, sacks, interceptions and breakups. Every tackle is worth at least 2.</li></ul></details>';
+    +'<details class="impact-note"><summary>How it works</summary><ul><li>Every play changes a team\'s chance of winning. The players who made it happen get the credit.</li><li>On a completion, the passer and receiver both get credit.</li><li>Only interceptions, sacks and drops count against you. A drop costs an average incompletion from that game.</li><li>Defenders get credit for tackles, sacks, interceptions and breakups.</li><li>Every catch, gain and tackle is worth at least 2.</li></ul></details>';
 }
 // Open a game's box score with one play selected on its chart
 var wpJump = null;
@@ -1767,7 +1769,14 @@ function topPlay(year){
 function openPlay(year, i){
   wpJump = i;
   openBoxScore(year);
+  chartInView();
 }
+function showPlay(i){   // already in this box score
+  wpJump = i;
+  drawWinProb();
+  chartInView('smooth');
+}
+function chartInView(how){ document.getElementById('wp').scrollIntoView({block:'nearest', behavior:how||'auto'}); }   // doesn't move if the chart is already showing
 // Scoring summary, closed until tapped: one row per score with the running total
 function scoringHtml(year){
   var g = (DATA.win_prob||{})[year], q = 0;
@@ -2013,7 +2022,7 @@ function buildBoxScores(year){
     +(ot ? '<span class="box-ot">'+ot+'</span>' : '')
     +'</div>'
     +(awardsHtml ? '<div class="box-awards">'+awardsHtml+'</div>' : '')
-    +(potg ? '<div class="box-potg"><b>Play of the Game</b> <a href="#box/'+boxYear+'" onclick="event.preventDefault();openPlay('+boxYear+','+potg.i+')">'+potg.text+'</a></div>' : '')
+    +(potg ? '<div class="box-potg"><b>Play of the Game</b> <a href="#box/'+boxYear+'" onclick="event.preventDefault();showPlay('+potg.i+')">'+potg.text+'</a></div>' : '')
     +'</div>'
     +winProbHtml(boxYear)
     +scoringHtml(boxYear);

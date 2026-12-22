@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Athlete Insider Reference</title>
+<meta name="description" content="Stats, box scores and records from the Cheramy Bowl and the Bix 7.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Athlete Insider Reference">
+<meta property="og:title" content="Athlete Insider Reference">
+<meta property="og:description" content="Stats, box scores and records from the Cheramy Bowl and the Bix 7.">
+<meta property="og:url" content="https://tjzerbonia.github.io/athlete-insider-reference/">
+<meta property="og:image" content="https://tjzerbonia.github.io/athlete-insider-reference/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1a1a1a;--ink2:#444;--ink3:#666;--ink4:#999;--paper:#fff;--paper2:#f9f9f9;--paper3:#f0f0f0;--paper4:#e5e5e5;--border:#d0d0d0;--border2:#bbb;--red:#cc0000;--green:#006400;--link:#003d99;--link-hover:#cc0000;--accent:#cc0000;--font-head:'Oswald',sans-serif;--font-body:'Source Serif 4',serif;--font-mono:'JetBrains Mono',monospace;}
@@ -231,6 +243,43 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .wp svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;outline-offset:3px;}
 .wp svg text{font-family:var(--font-head);font-size:11px;fill:var(--ink3);}
 .wp-note{font-size:11px;color:var(--ink3);margin-top:6px;}
+.qb{border:1px solid var(--border);padding:14px 18px 12px;margin-bottom:22px;}
+.qb-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;}
+.qb-side{display:flex;align-items:center;gap:14px;}
+.qb-side:last-child{flex-direction:row-reverse;text-align:right;}
+.qb-side img{width:92px;height:92px;object-fit:cover;object-position:center top;background:var(--paper3);border-bottom:4px solid;flex-shrink:0;}
+.qb-name{font-family:var(--font-head);font-size:18px;font-weight:700;line-height:1.2;}
+.qb-team{font-family:var(--font-head);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-top:3px;}
+.qb table{border-collapse:collapse;width:auto;border:0;}
+.qb tr,.qb tbody tr:nth-child(even){background:none;border:0;}
+.qb td{font-family:var(--font-mono);font-size:14px;padding:2px 0;min-width:62px;width:62px;text-align:left;color:var(--ink3);border:0;}
+.qb td:first-child{text-align:right;}
+.qb td.qb-best{font-weight:800;color:var(--ink);}
+.qb th{background:none;font-family:var(--font-head);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);text-align:center;padding:2px 14px;border:0;}
+@media(max-width:640px){.qb{padding:14px 12px 12px;}.qb-row{gap:6px;align-items:start;}.qb-side,.qb-side:last-child{flex-direction:column;text-align:center;gap:8px;}.qb-side img{width:72px;height:72px;}.qb-name{font-size:14px;}.qb td{width:54px;min-width:54px;font-size:13px;}.qb th{padding:2px 8px;}}
+.scoring{margin-bottom:22px;}
+.scoring{border:1px solid var(--border);}
+.scoring .wp-title{border:0;margin:0;padding:12px 18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;}
+.scoring .wp-title::-webkit-details-marker{display:none;}
+.scoring .wp-title::after{content:'Show +';color:var(--link);}
+.scoring[open] .wp-title::after{content:'Hide −';}
+.scoring .wp-title:hover{background:var(--paper2);}
+.scoring .tbl-wrap{margin:0;border-width:1px 0 0;}
+.scoring td{vertical-align:top;}
+.scoring .sc-play{white-space:normal;width:100%;}
+.scoring .sc-q{font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);white-space:nowrap;}
+.scoring .sc-first:not(:first-child) td{border-top:1px solid var(--border2);}
+.scoring .sc-team{white-space:nowrap;}
+.scoring .sc-team i{display:inline-block;width:8px;height:8px;margin-right:6px;}
+.scoring .sc-up{font-weight:700;}
+@media(max-width:640px){.scoring .sc-team{font-size:0;}.scoring th:nth-child(2){font-size:0;}.scoring .sc-team i{margin:5px 0 0;}.scoring th,.scoring td{padding-left:6px;padding-right:6px;}}   /* phones: color square only */
+.big-plays{max-width:820px;margin-bottom:28px;}
+.big-plays th{background:var(--ink);color:var(--paper);padding:7px 10px;font-family:var(--font-head);font-size:10px;letter-spacing:.1em;text-transform:uppercase;text-align:left;}
+.big-plays th.th-r{text-align:right;}
+.big-plays tbody td{vertical-align:top;line-height:1.5;}
+.big-plays .lb-time{white-space:nowrap;}
+.big-game{font-family:var(--font-head);font-size:11px;color:var(--link);}
+.big-when{font-family:var(--font-head);font-size:11px;color:var(--ink3);}
 .box-head{border:1px solid var(--border);border-top:3px solid var(--accent);background:var(--paper2);padding:16px 18px;margin-bottom:22px;}
 .box-date{font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px;}
 .box-score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-family:var(--font-head);font-weight:700;text-transform:uppercase;}
@@ -399,6 +448,7 @@ tbody td{padding:6px 10px;color:var(--ink);}
       <div class="cat-toggle" id="lb-fb-mode" style="display:none">
         <button class="cat-btn active" id="lbmode-career" onclick="setLbMode('career')">Career</button>
         <button class="cat-btn" id="lbmode-game" onclick="setLbMode('game')">Single Game</button>
+        <button class="cat-btn" id="lbmode-plays" onclick="setLbMode('plays')">Biggest Plays</button>
       </div>
     </div>
     <div id="leaders-content"></div>
@@ -1384,6 +1434,8 @@ function buildLeaderboards(){
   });
   html += '</div></div>';
 
+  html += '<div class="lb-pane" id="lb-pane-plays"><div class="lb-sub">The plays that swung a Cheramy Bowl the most</div>'+biggestPlaysHtml()+'</div>';
+
   el.innerHTML = html;
 }
 
@@ -1400,10 +1452,11 @@ function setLbMode(mode){
   lbMode = mode;
   document.getElementById('lbmode-career').classList.toggle('active', mode==='career');
   document.getElementById('lbmode-game').classList.toggle('active', mode==='game');
+  document.getElementById('lbmode-plays').classList.toggle('active', mode==='plays');
   showLbPane();
 }
 function showLbPane(){
-  var id = lbTab==='bix' ? 'lb-pane-bix' : (lbMode==='career' ? 'lb-pane-career' : 'lb-pane-game');
+  var id = lbTab==='bix' ? 'lb-pane-bix' : 'lb-pane-'+lbMode;
   document.querySelectorAll('#leaders-content .lb-pane').forEach(function(p){ p.classList.toggle('active', p.id===id); });
 }
 
@@ -1429,6 +1482,58 @@ function winProbHtml(year){
 function wpTag(text, team){
   var c = TEAM_COLORS[team];
   return '<span class="wp-tag"'+(c ? ' style="background:'+(c.tag||c.line)+';color:'+(c.tagText||'#fff')+'"' : '')+'>'+text+'</span> ';
+}
+// Tag for a scoring play, turnover or stop ('' for an ordinary play)
+function wpPlayTag(p, teams){
+  var by = p.by||p.team;
+  return p.td ? wpTag((p.int ? 'Pick-six ' : 'Touchdown ')+by, by) : p.sfty ? wpTag('Safety '+by, by)
+    : p.downs ? wpTag('Turnover on downs') : p.int ? wpTag('Interception', teams[p.team===teams[0] ? 1 : 0]) : '';
+}
+// Every charted play with its swing: percentage points gained (+) or lost (-) by the offense
+function wpSwings(){
+  var out = [];
+  Object.keys(DATA.win_prob||{}).forEach(function(y){
+    var g = DATA.win_prob[y], prev = g.start;
+    g.plays.forEach(function(p,i){
+      out.push({year:+y, i:i, p:p, teams:g.teams, before:prev, swing:(p.wp-prev)*(p.team===g.teams[0] ? 1 : -1)});
+      prev = p.wp;
+    });
+  });
+  return out;
+}
+function biggestPlaysHtml(){
+  var list = wpSwings().sort(function(a,b){ return Math.abs(b.swing)-Math.abs(a.swing); }).slice(0,15);
+  return '<div class="lb-block big-plays"><div class="lb-block-head">Biggest Plays</div><table><thead><tr><th>#</th><th>Play</th><th class="th-r">Win probability</th></tr></thead><tbody>'
+    + list.map(function(s,i){
+        // from the side of the team the play helped
+        var t = s.swing>=0 ? s.p.team : s.teams[s.p.team===s.teams[0] ? 1 : 0], top = t===s.teams[0];
+        var a = Math.round(top ? s.before : 100-s.before), b = Math.round(top ? s.p.wp : 100-s.p.wp);
+        return '<tr onclick="openPlay('+s.year+','+s.i+')"><td class="lb-rank'+(i<3 ? ' r'+(i+1) : '')+'">'+(i+1)+'</td>'
+          +'<td><div>'+wpPlayTag(s.p, s.teams)+s.p.text+'</div><a class="big-game" href="#box/'+s.year+'" onclick="event.preventDefault()">Cheramy Bowl '+s.year+'</a> <span class="big-when">· '+WP_PERIODS[s.p.q]+' · '+s.teams[0]+' '+s.p.score[0]+', '+s.teams[1]+' '+s.p.score[1]+'</span></td>'
+          +'<td class="lb-time"><b>+'+Math.abs(s.swing).toFixed(1)+'</b><div class="big-when">'+t+' '+a+'% → '+b+'%</div></td></tr>';
+      }).join('')
+    +'</tbody></table><div class="lb-note">Ranked by change in estimated win probability, 2023 on. The score shown is after the play. Tap a play to see it on the chart</div></div>';
+}
+// Open a game's box score with one play selected on its chart
+var wpJump = null;
+function openPlay(year, i){
+  wpJump = i;
+  openBoxScore(year);
+}
+// Scoring summary, closed until tapped: one row per score with the running total
+function scoringHtml(year){
+  var g = (DATA.win_prob||{})[year], q = 0;
+  if(!g) return '';
+  return '<details class="scoring"><summary class="wp-title">Scoring Summary</summary><div class="tbl-wrap"><table><thead><tr><th></th><th>Team</th><th>Play</th>'
+    + g.teams.map(function(t){ return '<th class="th-r">'+t+'</th>'; }).join('')+'</tr></thead><tbody>'
+    + g.plays.filter(function(p){ return p.td || p.sfty; }).map(function(p){
+        var by = p.by||p.team, first = p.q!==q; q = p.q;
+        return '<tr'+(first ? ' class="sc-first"' : '')+'><td class="sc-q">'+(first ? WP_PERIODS[p.q] : '')+'</td>'
+          +'<td class="sc-team" title="'+by+'"><i style="background:'+(TEAM_COLORS[by].tag||TEAM_COLORS[by].line)+'"></i>'+by+'</td>'
+          +'<td class="sc-play">'+(p.sfty ? 'Safety: ' : '')+p.text+'</td>'
+          + p.score.map(function(v,i){ return '<td class="td-nb'+(g.teams[i]===by ? ' sc-up' : '')+'">'+v+'</td>'; }).join('')+'</tr>';
+      }).join('')
+    +'</tbody></table></div></details>';
 }
 function drawWinProb(){
   var box = document.getElementById('wp'), el = document.getElementById('wp-chart');
@@ -1504,7 +1609,7 @@ function drawWinProb(){
     cur.lastChild.setAttribute('cy', Y(v));
     var p = g.plays[i-1];
     if(p && p.brk){ out.innerHTML = '<b>'+p.brk+' · '+g.teams[0]+' '+p.score[0]+', '+g.teams[1]+' '+p.score[1]+'</b><br>'+p.text; return; }
-    out.innerHTML = p ? '<b>'+WP_PERIODS[p.q]+' · '+g.teams[0]+' '+p.score[0]+', '+g.teams[1]+' '+p.score[1]+'</b><br>'+(p.td ? wpTag((p.int ? 'Pick-six ' : 'Touchdown ')+(p.by||p.team), p.by||p.team) : p.sfty ? wpTag('Safety '+(p.by||p.team), p.by||p.team) : p.downs ? wpTag('Turnover on downs') : p.int ? wpTag('Interception', g.teams[p.team===g.teams[0] ? 1 : 0]) : p.team+' ball: ')+p.text : '<b>Kickoff</b>';
+    out.innerHTML = p ? '<b>'+WP_PERIODS[p.q]+' · '+g.teams[0]+' '+p.score[0]+', '+g.teams[1]+' '+p.score[1]+'</b><br>'+(wpPlayTag(p, g.teams) || p.team+' ball: ')+p.text : '<b>Kickoff</b>';
   }
   function at(e){
     var x = (e.clientX - svg.getBoundingClientRect().left), best = 0;
@@ -1520,7 +1625,8 @@ function drawWinProb(){
     e.preventDefault();
     show(Math.max(0, Math.min(wps.length-1, (sel===null ? (step>0?-1:wps.length) : sel)+step)));
   });
-  show(null);
+  show(wpJump===null ? null : g.plays.indexOf(src.plays[wpJump])+1);
+  wpJump = null;
 }
 var wpTimer, wpWidth = window.innerWidth;
 window.addEventListener('resize', function(){
@@ -1593,6 +1699,34 @@ function buildBoxScores(year){
     });
   });
 
+  // QB matchup: the player with the most pass attempts on each team (yards break a tie)
+  function qbHtml(){
+    var qb = teams.map(function(t){
+      return rows.filter(function(r){ return r.team===t && r.stats_recorded!==false && r.pass_att>0; })
+        .sort(function(a,b){ return b.pass_att-a.pass_att || b.pass_yds-a.pass_yds; })[0];
+    });
+    if(qb.length!==2 || !qb[0] || !qb[1]) return '';
+    function side(r){
+      var info = (DATA.player_info||{})[r.player] || {};
+      return '<div class="qb-side"><img src="'+(info.photo || 'Headshots%20PFF/profile_'+encodeURIComponent(r.player)+'.jpg')+'" alt="" onerror="this.onerror=null;this.src=\'Headshots%20PFF/profile_default.jpg\'" style="border-color:'+(TEAM_COLORS[r.team] ? TEAM_COLORS[r.team].tag||TEAM_COLORS[r.team].line : '#999')+'">'
+        +'<div><div class="qb-name box-name">'+nameLink(r.player)+'</div><div class="qb-team">'+r.team+(r.number ? ' · #'+r.number : '')+'</div></div></div>';
+    }
+    function rate(r){ return passerRating(r.pass_cmp,r.pass_att,r.pass_yds,r.pass_td,r.pass_int); }
+    // label, value, text, which is better (1 = higher, -1 = lower, 0 = not compared)
+    var lines = [
+      ['C/Att', function(){ return 0; }, function(r){ return r.pass_cmp+'/'+r.pass_att; }, 0],
+      ['Yards', function(r){ return r.pass_yds; }, null, 1],
+      ['TD',    function(r){ return r.pass_td; }, null, 1],
+      ['INT',   function(r){ return r.pass_int; }, null, -1],
+      ['Rating',rate, function(r){ return fmtRating(rate(r)); }, 1]
+    ].map(function(l){
+      var a = l[1](qb[0]), b = l[1](qb[1]), d = (a-b)*l[3];
+      function cell(r, win){ return '<td'+(win ? ' class="qb-best"' : '')+'>'+(l[2]||l[1])(r)+'</td>'; }
+      return '<tr>'+cell(qb[0], d>0)+'<th scope="row">'+l[0]+'</th>'+cell(qb[1], d<0)+'</tr>';
+    }).join('');
+    return '<div class="qb"><div class="wp-title">QB Matchup</div><div class="qb-row">'+side(qb[0])+'<table><tbody>'+lines+'</tbody></table>'+side(qb[1])+'</div></div>';
+  }
+
   var html = '<div class="box-head">'
     +'<div class="box-date">Cheramy Bowl '+boxYear+' · '+winRow.date+'</div>'
     +'<div class="box-score">'
@@ -1603,7 +1737,9 @@ function buildBoxScores(year){
     +'</div>'
     +(awardsHtml ? '<div class="box-awards">'+awardsHtml+'</div>' : '')
     +'</div>'
-    +winProbHtml(boxYear);
+    +qbHtml()
+    +winProbHtml(boxYear)
+    +scoringHtml(boxYear);
 
   function sum(list,k){ return list.reduce(function(a,r){ return a+(r[k]||0); },0); }
   function avg(y,n){ return n ? (Math.round(y/n*10)/10).toFixed(1) : '—'; }
@@ -1704,7 +1840,7 @@ function buildBoxScores(year){
 // ─── COMPARISON ───────────────────────────────────────────────────────────
 function setCmpCat(cat, btn){
   cmpCat = cat;
-  document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('#compare-view .cat-btn').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');
   renderComparePanels();
 }

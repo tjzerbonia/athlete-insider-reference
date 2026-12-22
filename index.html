@@ -245,6 +245,7 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .wp-note{font-size:11px;color:var(--ink3);margin-top:6px;}
 .qb{border:1px solid var(--border);padding:14px 18px 12px;margin-bottom:22px;}
 .qb-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;}
+.qb-br{display:none;}
 .qb-side{display:flex;align-items:center;gap:14px;}
 .qb-side:last-child{flex-direction:row-reverse;text-align:right;}
 .qb-side img{width:92px;height:92px;object-fit:cover;object-position:center top;background:var(--paper3);border-bottom:4px solid;flex-shrink:0;}
@@ -256,7 +257,7 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .qb td:first-child{text-align:right;}
 .qb td.qb-best{font-weight:800;color:var(--ink);}
 .qb th{background:none;font-family:var(--font-head);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);text-align:center;padding:2px 14px;border:0;}
-@media(max-width:640px){.qb{padding:14px 12px 12px;}.qb-row{gap:6px;align-items:start;}.qb-side,.qb-side:last-child{flex-direction:column;text-align:center;gap:8px;}.qb-side img{width:72px;height:72px;}.qb-name{font-size:14px;}.qb td{width:54px;min-width:54px;font-size:13px;}.qb th{padding:2px 8px;}}
+@media(max-width:640px){.qb{padding:14px 12px 12px;}.qb-br{display:inline;}.qb-row{gap:6px;align-items:start;}.qb-side,.qb-side:last-child{flex-direction:column;text-align:center;gap:8px;}.qb-side img{width:72px;height:72px;}.qb-name{font-size:14px;}.qb td{width:44px;min-width:44px;font-size:13px;}.qb th{padding:2px 8px;}}
 .scoring{margin-bottom:22px;}
 .scoring{border:1px solid var(--border);}
 .scoring .wp-title{border:0;margin:0;padding:12px 18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;}
@@ -293,6 +294,16 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .box-awards b{font-family:var(--font-head);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:5px;}
 .box-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start;}
 .box-cell-team{display:none;}
+.box-teams td.has-num{padding-left:36px;}   /* jersey number hangs left, so a long name wraps under itself */
+.box-teams .has-num .box-num{margin-left:-26px;}
+@media(max-width:640px){
+.box-teams th,.box-teams td{padding-left:5px;padding-right:5px;}
+.box-teams th:first-child,.box-teams td:first-child{padding-left:8px;}
+.box-teams td.has-num{padding-left:34px;}
+.box-teams .has-num .box-num{margin-left:-26px;min-width:26px;}
+.box-teams thead th{letter-spacing:.04em;}
+.box-teams td.box-name{line-height:1.35;}
+}
 .box-empty{font-size:12px;color:var(--ink4);font-style:italic;border:1px dashed var(--border);padding:10px 12px;margin-bottom:16px;}
 .box-team-hd{font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;}
 .box-team-hd span{font-size:12px;color:var(--ink3);font-weight:500;}
@@ -355,6 +366,14 @@ tbody td{padding:6px 10px;color:var(--ink);}
 @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
 @media(max-width:720px){.masthead-inner{flex-direction:column;align-items:stretch;gap:8px;}.nav-tabs{display:flex;margin-left:0;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.1);}.nav-tabs::-webkit-scrollbar{display:none;}.nav-tab{padding:6px 14px;font-size:11px;white-space:nowrap;flex-shrink:0;}.search-area{min-height:36px;}.search-btn{height:auto;padding:8px 14px;}.player-name{font-size:28px;}.stat-row{grid-template-columns:repeat(3,1fr);}.compare-controls{flex-direction:column;align-items:stretch;}.lb-grid{grid-template-columns:1fr;}}
 @media(max-width:500px){.player-photo{width:80px;height:80px;}.player-name{font-size:24px;}}
+@media(max-width:640px){   /* uniforms go on their own line so the name and bio get the full width */
+.player-masthead-inner{flex-wrap:wrap;gap:14px 16px;}
+.player-uniform-wrap{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding-left:0;margin-left:0;}
+.uniform-history-title{font-size:12px;white-space:nowrap;}
+.uniform-icons{justify-content:flex-start;}
+.uniform-tooltip{left:0;right:auto;}
+#race-section td,#marathon-section td,#fb-section td{white-space:nowrap;}   /* these tables already scroll sideways */
+}
 </style>
 </head>
 <body>
@@ -1709,7 +1728,7 @@ function buildBoxScores(year){
     function side(r){
       var info = (DATA.player_info||{})[r.player] || {};
       return '<div class="qb-side"><img src="'+(info.photo || 'Headshots%20PFF/profile_'+encodeURIComponent(r.player)+'.jpg')+'" alt="" onerror="this.onerror=null;this.src=\'Headshots%20PFF/profile_default.jpg\'" style="border-color:'+(TEAM_COLORS[r.team] ? TEAM_COLORS[r.team].tag||TEAM_COLORS[r.team].line : '#999')+'">'
-        +'<div><div class="qb-name box-name">'+nameLink(r.player)+'</div><div class="qb-team">'+r.team+(r.number ? ' · #'+r.number : '')+'</div></div></div>';
+        +'<div><div class="qb-name box-name">'+nameLink(r.player).replace(/ ([^ >]+(?: [^ >]+)*)(<\/a>)?$/, ' <br class="qb-br">$1$2')+'</div><div class="qb-team">'+r.team+(r.number ? ' · #'+r.number : '')+'</div></div></div>';
     }
     function rate(r){ return passerRating(r.pass_cmp,r.pass_att,r.pass_yds,r.pass_td,r.pass_int); }
     // label, value, text, which is better (1 = higher, -1 = lower, 0 = not compared)
@@ -1737,7 +1756,6 @@ function buildBoxScores(year){
     +'</div>'
     +(awardsHtml ? '<div class="box-awards">'+awardsHtml+'</div>' : '')
     +'</div>'
-    +qbHtml()
     +winProbHtml(boxYear)
     +scoringHtml(boxYear);
 
@@ -1747,7 +1765,8 @@ function buildBoxScores(year){
     var h = '<div class="tbl-wrap"><table><thead><tr><th>Player</th>'
       + cols.map(function(c){ return '<th class="th-r">'+c[0]+'</th>'; }).join('') + '</tr></thead><tbody>';
     list.forEach(function(r){
-      h += '<tr><td class="box-name">'+numTag(r)+nameLink(r.player)+'</td>'
+      var num = numTag(r);
+      h += '<tr><td class="box-name'+(num ? ' has-num' : '')+'">'+num+nameLink(r.player)+'</td>'
         + cols.map(function(c){ return '<td class="td-nb">'+c[1](r)+'</td>'; }).join('') + '</tr>';
     });
     if(total && list.length>1){
@@ -1831,7 +1850,7 @@ function buildBoxScores(year){
     }
     html += '<div class="box-cell">'+note+'</div>';
   });
-  html += '</div>';
+  html += '</div>' + qbHtml();   // below the stats, so the box score isn't pushed down
 
   document.getElementById('box-content').innerHTML = html;
   drawWinProb();

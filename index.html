@@ -1669,12 +1669,12 @@ function biggestPlaysHtml(){
 }
 // Win Impact: win probability each player's plays added or cost their team, read from the play text.
 // Passer and receiver both get full credit (the NFL convention). Only giveaways count against the offense: interceptions, sacks and drops.
-// Incompletions, short gains and failed fourth downs cost nothing. A named defender gets credit when the play hurt the offense.
+// Incompletions, short gains and failed fourth downs cost nothing. A named defender gets credit when the play hurt the offense, and every tackle is worth at least TACKLE_MIN.
 // Rounded per game and side, so offense + defense and the career sums always add up.
-var impactCache = null;
+var impactCache = null, TACKLE_MIN = 2;   // every tackle is worth at least a typical stop (the median is 2.2)
 function winImpact(){
   if(impactCache) return impactCache;
-  var by = {}, out = [], inc = {};
+  var by = {}, out = [], inc = {}, tackles = {'2023AJ':1};   // AJ's is added by hand below
   function add(s, first, side, v){
     var r = DATA.football.filter(function(f){ return f.year===s.year && f.player.split(' ')[0]===first; })[0];
     if(!r) return;
@@ -1692,8 +1692,17 @@ function winImpact(){
       c.n++; c.v += s.swing;
     }
     if(m = / pass to ([^\s,]+)/.exec(t)) add(s, m[1], 'off', s.p.downs ? 0 : Math.max(s.swing, 0));
-    var d = /(?:intercepted by|sacked by|broken up by) ([^\s,]+)/.exec(t) || /\((\S+) tackle\)/.exec(t);
+    var d = /(?:intercepted by|sacked by|broken up by) ([^\s,]+)/.exec(t), tk = /\((\S+) tackle\)/.exec(t);
     if(d && s.swing<0 && !td) add(s, d[1], 'def', -s.swing);
+    if(tk){
+      add(s, tk[1], 'def', Math.max(d ? 0 : -s.swing, TACKLE_MIN));
+      tackles[s.year+tk[1]] = (tackles[s.year+tk[1]]||0)+1;
+    }
+  });
+  // Box score tackles the notes don't tie to a play (a sack is already counted)
+  DATA.football.forEach(function(r){
+    var first = r.player.split(' ')[0], left = (r.def_tkl||0)-(r.def_sk||0)-(tackles[r.year+first]||0);
+    if(DATA.win_prob[r.year] && left>0) add({year:r.year}, first, 'def', left*TACKLE_MIN);
   });
   // Drops: the notes don't say which incompletion was the drop, so each costs that team's average incompletion in that game
   DATA.football.forEach(function(r){
@@ -1729,7 +1738,7 @@ function winImpactHtml(){
         }).join('')+'</tbody></table></div>';
   }
   return '<div class="impact-grid">'+board('Career', career, true)+board('Single Game', games.slice(), false)+'</div>'
-    +'<div class="impact-note">Points of win probability a player\'s plays added or cost, 2023 on. +50 is worth half a win. Passer and receiver both get credit for a completion. Only interceptions, sacks and drops count against a player; a drop costs the average incompletion in that game. Defenders get credit for stops, sacks, interceptions and breakups, but aren\'t charged for plays they give up.</div>';
+    +'<div class="impact-note">Points of win probability a player\'s plays added or cost, 2023 on. +50 is worth half a win. Passer and receiver both get credit for a completion. Only interceptions, sacks and drops count against a player; a drop costs the average incompletion in that game. Defenders get credit for tackles, sacks, interceptions and breakups (every tackle is worth at least 2), but aren\'t charged for plays they give up.</div>';
 }
 // Open a game's box score with one play selected on its chart
 var wpJump = null;

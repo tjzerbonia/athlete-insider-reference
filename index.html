@@ -1731,9 +1731,9 @@ function buildBoxScores(year){
         +'<div><div class="qb-name box-name">'+nameLink(r.player).replace(/ ([^ >]+(?: [^ >]+)*)(<\/a>)?$/, ' <br class="qb-br">$1$2')+'</div><div class="qb-team">'+r.team+(r.number ? ' · #'+r.number : '')+'</div></div></div>';
     }
     function rate(r){ return passerRating(r.pass_cmp,r.pass_att,r.pass_yds,r.pass_td,r.pass_int); }
-    // label, value, text, which is better (1 = higher, -1 = lower, 0 = not compared)
+    // label, value, text, which is better (1 = higher, -1 = lower). C/Att compares completion percentage
     var lines = [
-      ['C/Att', function(){ return 0; }, function(r){ return r.pass_cmp+'/'+r.pass_att; }, 0],
+      ['C/Att', function(r){ return r.pass_cmp/r.pass_att; }, function(r){ return r.pass_cmp+'/'+r.pass_att; }, 1],
       ['Yards', function(r){ return r.pass_yds; }, null, 1],
       ['TD',    function(r){ return r.pass_td; }, null, 1],
       ['INT',   function(r){ return r.pass_int; }, null, -1],

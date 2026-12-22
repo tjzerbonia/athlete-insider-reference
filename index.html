@@ -304,6 +304,23 @@ tbody td{padding:6px 10px;color:var(--ink);}
 .box-teams thead th{letter-spacing:.04em;}
 .box-teams td.box-name{line-height:1.35;}
 }
+.all-games td{vertical-align:top;padding-top:10px;padding-bottom:10px;line-height:1.45;}
+.all-games .ag-game a{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--link);text-decoration:none;white-space:nowrap;}
+.all-games .ag-game a:hover{color:var(--link-hover);text-decoration:underline;}
+.ag-score{font-family:var(--font-head);font-size:14px;font-weight:500;white-space:nowrap;}
+.ag-score b{font-family:var(--font-mono);font-weight:700;margin-left:3px;}
+.ag-score i{display:inline-block;width:8px;height:8px;margin-right:6px;}
+.ag-score .box-ot{font-size:10px;padding:1px 5px;margin-left:4px;}
+.ag-cap,.ag-cap a{font-size:12px;color:var(--ink3);}
+@media(max-width:640px){   /* phones: each game is its own block, no sideways scrolling */
+.all-games thead{display:none;}
+.all-games,.all-games table,.all-games tbody{display:block;}
+.all-games tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px 14px;}
+.all-games td{display:block;padding:0;}
+.all-games .ag-game{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;}
+.all-games .ag-game a{font-size:16px;}
+.all-games td[data-label]::before{content:attr(data-label);display:block;font-family:var(--font-head);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);}
+}
 .box-empty{font-size:12px;color:var(--ink4);font-style:italic;border:1px dashed var(--border);padding:10px 12px;margin-bottom:16px;}
 .box-team-hd{font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;}
 .box-team-hd span{font-size:12px;color:var(--ink3);font-weight:500;}
@@ -605,6 +622,7 @@ function applyRoute(){
     else {
       var view = Object.keys(VIEW_ROUTES).filter(function(v){ return VIEW_ROUTES[v]===parts[0]; })[0] || 'landing';
       if(view==='box-view' && DATA.football.some(function(r){ return r.year===+parts[1]; })) boxYear = +parts[1];
+      if(view==='box-view' && parts[1]==='all') boxYear = 'all';
       switchView(view, document.getElementById(VIEW_NAV[view]));
     }
   } finally { applyingRoute = false; }
@@ -1654,7 +1672,33 @@ window.addEventListener('resize', function(){
 });
 
 // ─── BOX SCORES ───────────────────────────────────────────────────────────
-var boxYear = null;
+var boxYear = null;   // a year, or 'all' for the All Games table
+function roman(n){ return [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce(function(s,p){ while(n>=p[0]){ s += p[1]; n -= p[0]; } return s; }, ''); }
+// One row per Cheramy Bowl: teams, captains and awards, linking to each box score
+function allGamesHtml(years){
+  function link(n){ return visibleNames.indexOf(n)>=0 ? '<a data-name="'+n+'" onclick="handleLbClick(this)">'+n+'</a>' : n; }
+  return '<div class="tbl-wrap all-games"><table><thead><tr><th>Game</th><th>Winner</th><th>Loser</th><th>MVP</th><th>MIP</th><th>DAWG Award</th></tr></thead><tbody>'
+    + years.map(function(y,i){
+        var rows = DATA.football.filter(function(r){ return r.year===y; });
+        var win = rows.filter(function(r){ return r.result.charAt(0)==='W'; })[0] || rows[0];
+        var m = /(\d+)\s*-\s*(\d+)\s*(?:\(([^)]+)\))?/.exec(win.result) || [];
+        function team(t, pts, label, ot){
+          var cap = rows.filter(function(r){ return r.team===t && r.captain; })[0], c = TEAM_COLORS[t];
+          return '<td class="ag-team" data-label="'+label+'"><div class="ag-score"><i style="background:'+(c ? c.tag||c.line : '#999')+'"></i>'+t+' <b>'+(pts||'—')+'</b>'+(ot ? ' <span class="box-ot">'+ot+'</span>' : '')+'</div>'
+            +(cap ? '<div class="ag-cap box-name">Captain: '+link(cap.player)+'</div>' : '')+'</td>';
+        }
+        function award(a, label){
+          var who = Object.keys(DATA.player_awards||{}).filter(function(p){
+            return DATA.player_awards[p].some(function(x){ return +x.year===y && x.award===a; });
+          });
+          return '<td class="box-name" data-label="'+(who.length>1 ? 'Co-' : '')+label+'"><div>'+(who.map(link).join('<br>') || '—')+'</div></td>';
+        }
+        return '<tr><td class="ag-game"><a href="#box/'+y+'" onclick="event.preventDefault();openBoxScore('+y+')">Cheramy Bowl '+roman(years.length-i)+'</a><div class="ag-cap">'+win.date+'</div></td>'
+          + team(win.team, m[1], 'Winner', m[3]) + team(win.opp, m[2], 'Loser')
+          + award('MVP','MVP') + award('MIP','MIP') + award('DAWG Award','DAWG')+'</tr>';
+      }).join('')
+    +'</tbody></table></div>';
+}
 function buildBoxScores(year){
   var years = [];
   DATA.football.forEach(function(r){ if(years.indexOf(r.year)<0) years.push(r.year); });
@@ -1665,7 +1709,8 @@ function buildBoxScores(year){
 
   document.getElementById('box-years').innerHTML = years.map(function(y){
     return '<button class="cat-btn'+(y===boxYear?' active':'')+'" onclick="buildBoxScores('+y+')">'+y+'</button>';
-  }).join('');
+  }).join('') + '<button class="cat-btn'+(boxYear==='all'?' active':'')+'" onclick="buildBoxScores(\'all\')">All Games</button>';
+  if(boxYear==='all'){ document.getElementById('box-content').innerHTML = allGamesHtml(years); return; }
 
   var rows = DATA.football.filter(function(r){ return r.year===boxYear; });
   var teams = [];
